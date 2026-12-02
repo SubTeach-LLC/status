@@ -1,0 +1,25 @@
+owner: SubTeach-LLC
+repo: status
+user-agent: SubTeach-LLC
+
+# The checks. Each slug names the files Upptime keeps for it and the
+# description the status page shows, so keep them in step with page/index.html.
+sites:
+  - name: Website
+    slug: website
+    url: https://mysubteach.com
+    __dangerous__body_down_if_text_missing: SubTeach
+  - name: Sign-in & app
+    slug: app
+    url: https://mysubteach.com/api/ping
+    __dangerous__body_down_if_text_missing: '"status":"ok"'
+
+# Who gets assigned (and emailed) when Upptime opens an outage issue.
+assignees:
+  - DylanDevelops
+
+# No repository secrets are passed to the checks.
+secrets: []
+
+# The status page is our own (page/), so leave the repo homepage alone.
+skipHomepageUpdate: true

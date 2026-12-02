@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SubTeach Status</title>
+    <meta name="description" content="Live status and 90-day uptime for SubTeach." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --page: #f6f8fa;
+        --card: #ffffff;
+        --border: #d8dee4;
+        --text: #1f2328;
+        --muted: #59636e;
+        --link: #0969da;
+        --ok: #1a7f37;
+        --ok-bar: #9fd5ac;
+        --minor: #bf8700;
+        --major: #e16f24;
+        --critical: #cf222e;
+        --empty-bar: #e3e7eb;
+        --banner-ok: #1f883d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      a {
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+      }
+
+      header .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+      }
+
+      header img {
+        height: 32px;
+        display: block;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        font-size: 20px;
+      }
+
+      .brand:hover {
+        text-decoration: none;
+      }
+
+      .brand-sub {
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .banner {
+        margin-top: 32px;
+        border-radius: 6px;
+        padding: 18px 24px;
+        color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .banner[data-state='ok'] {
+        background: var(--banner-ok);
+      }
+
+      .banner[data-state='degraded'] {
+        background: var(--minor);
+      }
+
+      .banner[data-state='down'] {
+        background: var(--critical);
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px 24px;
+        margin: 48px 0 20px;
+      }
+
+      h1,
+      h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .component {
+        position: relative;
+        padding: 28px 32px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .component:nth-child(odd) {
+        border-right: 1px solid var(--border);
+      }
+
+      .component:nth-last-child(-n + 2):nth-child(odd),
+      .component:last-child {
+        border-bottom: 0;
+      }
+
+      .component-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .component-name {
+        font-weight: 600;
+        font-size: 19px;
+      }
+
+      .help {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: help;
+        background: none;
+        padding: 0;
+        font-family: inherit;
+      }
+
+      .help-text {
+        display: none;
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 8px);
+        transform: translateX(-50%);
+        width: 240px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: var(--text);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
+        z-index: 2;
+      }
+
+      .help:hover .help-text,
+      .help:focus .help-text {
+        display: block;
+      }
+
+      .state-icon {
+        margin-left: auto;
+        width: 28px;
+        height: 28px;
+        flex: none;
+      }
+
+      .bars {
+        display: block;
+        width: 100%;
+        height: 44px;
+      }
+
+      .bars rect {
+        cursor: pointer;
+      }
+
+      .bars rect:hover,
+      .bars rect.active {
+        opacity: 0.6;
+      }
+
+      .bars-30 {
+        display: none;
+      }
+
+      .scale {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 15px;
+        white-space: nowrap;
+      }
+
+      .scale .rule {
+        flex: 1;
+        height: 1px;
+        background: var(--muted);
+        opacity: 0.5;
+      }
+
+      .days-30 {
+        display: none;
+      }
+
+      .state-text {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .state-text[data-state='degraded'] {
+        color: var(--minor);
+      }
+
+      .state-text[data-state='down'] {
+        color: var(--critical);
+      }
+
+      .tooltip {
+        position: absolute;
+        z-index: 3;
+        width: 220px;
+        padding: 10px 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(140, 149, 159, 0.25);
+        font-size: 14px;
+        pointer-events: none;
+        transform: translateX(-50%);
+      }
+
+      .tooltip strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .tooltip .detail {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+      }
+
+      .tooltip .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: none;
+      }
+
+      .incidents {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .incident {
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .incident:last-child {
+        border-bottom: 0;
+      }
+
+      .incident a {
+        font-weight: 600;
+        font-size: 17px;
+      }
+
+      .incident p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .empty {
+        padding: 20px 32px;
+        color: var(--muted);
+      }
+
+      footer {
+        margin: 48px 0 40px;
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+      }
+
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .component {
+          padding: 24px 20px 20px;
+          border-right: 0 !important;
+          border-bottom: 1px solid var(--border) !important;
+        }
+
+        .component:last-child {
+          border-bottom: 0 !important;
+        }
+
+        .bars-90,
+        .days-90 {
+          display: none;
+        }
+
+        .bars-30 {
+          display: block;
+        }
+
+        .days-30 {
+          display: inline;
+        }
+
+        .incident,
+        .empty {
+          padding: 16px 20px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="https://mysubteach.com">
+          <img src="subteach-logo.svg" alt="" />
+          <span>SubTeach <span class="brand-sub">Status</span></span>
+        </a>
+        <a href="https://mysubteach.com">Go to SubTeach</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="banner" id="banner" data-state="ok" role="status"></div>
+
+      <div class="section-head">
+        <h1>Current Status: SubTeach</h1>
+        <p class="scale-note">Uptime over the past <span class="days-90">90</span><span class="days-30">30</span> days.</p>
+      </div>
+      <div class="grid" id="components"></div>
+
+      <div class="section-head">
+        <h2>Past Incidents</h2>
+      </div>
+      <div class="incidents" id="incidents"></div>
+    </main>
+
+    <footer class="wrap">
+      Checked every 5 minutes from GitHub Actions. Days are in UTC. Powered by
+      <a href="https://upptime.js.org">Upptime</a>.
+    </footer>
+
+    <script>
+      const OWNER = 'SubTeach-LLC';
+      const REPO = 'status';
+      const BRANCH = 'master';
+      const RAW_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+      const ISSUES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=all&labels=status&per_page=10`;
+      const USE_SAMPLE = new URLSearchParams(location.search).has('sample');
+
+      const DAYS = 90;
+      const MINUTES_PER_DAY = 1440;
+
+      /** What each component covers, shown in its "?" tooltip. Keyed by the Upptime slug. */
+      const DESCRIPTIONS = {
+        website: 'Whether mysubteach.com loads in a browser.',
+        app: 'Whether the SubTeach app server answers. Signing in, posting absences and picking up jobs all go through it.',
+      };
+
+      const NO_DATA = { color: 'var(--empty-bar)', label: 'No data: monitoring had not started' };
+
+      const SEVERITY = [
+        { max: 0, color: 'var(--ok-bar)', label: 'No downtime recorded' },
+        { max: 15, color: 'var(--minor)', label: 'Minor outage' },
+        { max: 60, color: 'var(--major)', label: 'Partial outage' },
+        { max: Infinity, color: 'var(--critical)', label: 'Major outage' },
+      ];
+
+      const STATES = {
+        up: { text: 'Normal', icon: 'ok' },
+        degraded: { text: 'Degraded performance', icon: 'degraded' },
+        down: { text: 'Outage', icon: 'down' },
+      };
+
+      const ICONS = {
+        ok: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#1f883d"/><path d="m8.5 14.5 3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        degraded:
+          '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#bf8700"/><path d="M14 8v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="19.5" r="1.6" fill="#fff"/></svg>',
+        down: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#cf222e"/><path d="m9.5 9.5 9 9m0-9-9 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      };
+
+      const dayKey = (date) => date.toISOString().slice(0, 10);
+
+      const formatDay = (key) =>
+        new Date(`${key}T12:00:00Z`).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          timeZone: 'UTC',
+        });
+
+      const formatMinutes = (minutes) => {
+        if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+        const hours = Math.floor(minutes / 60);
+        const rest = minutes % 60;
+        return `${hours} hr${hours === 1 ? '' : 's'}${rest ? ` ${rest} min` : ''}`;
+      };
+
+      const severityFor = (minutes) => SEVERITY.find((level) => minutes <= level.max);
+
+      /** The last `count` days as YYYY-MM-DD keys in UTC, oldest first. */
+      function lastDays(count, today = new Date()) {
+        const keys = [];
+        for (let offset = count - 1; offset >= 0; offset -= 1) {
+          const day = new Date(today);
+          day.setUTCDate(day.getUTCDate() - offset);
+          keys.push(dayKey(day));
+        }
+        return keys;
+      }
+
+      /** Uptime over the days that had monitoring, or an em dash before the first check. */
+      function uptimePercent(days, minutesDown, startDay) {
+        const tracked = days.filter((key) => !startDay || key >= startDay);
+        if (!tracked.length) return '—';
+        const down = tracked.reduce((total, key) => total + (minutesDown[key] || 0), 0);
+        const percent = 100 - (down / (tracked.length * MINUTES_PER_DAY)) * 100;
+        return percent >= 99.995 ? '100' : percent.toFixed(2);
+      }
+
+      function barsSvg(days, minutesDown, startDay, className) {
+        const step = 5;
+        const width = days.length * step - 2;
+        const rects = days
+          .map((key, index) => {
+            const untracked = startDay && key < startDay;
+            const minutes = minutesDown[key] || 0;
+            const fill = untracked ? NO_DATA.color : severityFor(minutes).color;
+            return `<rect x="${index * step}" y="0" width="3" height="44" rx="0.5" fill="${fill}" data-day="${key}" data-minutes="${minutes}"${untracked ? ' data-untracked' : ''}></rect>`;
+          })
+          .join('');
+        return `<svg class="bars ${className}" viewBox="0 0 ${width} 44" preserveAspectRatio="none" role="img">${rects}</svg>`;
+      }
+
+      function renderComponent(site) {
+        const minutesDown = site.dailyMinutesDown || {};
+        const startDay = site.startTime ? site.startTime.slice(0, 10) : null;
+        const days90 = lastDays(DAYS);
+        const days30 = days90.slice(-30);
+        const downDays = days90.filter((key) => minutesDown[key]).length;
+        const state = STATES[site.status] || STATES.up;
+        const description = DESCRIPTIONS[site.slug];
+
+        const card = document.createElement('section');
+        card.className = 'component';
+        card.innerHTML = `
+          <div class="component-head">
+            <span class="component-name">${site.name}</span>
+            ${description ? `<button class="help" type="button" aria-label="About ${site.name}">?<span class="help-text">${description}</span></button>` : ''}
+            <span class="state-icon">${ICONS[state.icon]}</span>
+          </div>
+          ${barsSvg(days90, minutesDown, startDay, 'bars-90')}
+          ${barsSvg(days30, minutesDown, startDay, 'bars-30')}
+          <div class="scale">
+            <span><span class="days-90">90 days ago</span><span class="days-30">30 days ago</span></span>
+            <span class="rule"></span>
+            <span><span class="days-90">${uptimePercent(days90, minutesDown, startDay)}</span><span class="days-30">${uptimePercent(days30, minutesDown, startDay)}</span> % uptime</span>
+            <span class="rule"></span>
+            <span>Today</span>
+          </div>
+          <div class="state-text" data-state="${site.status}">${state.text}</div>`;
+
+        card.querySelectorAll('.bars').forEach((svg) => {
+          svg.setAttribute(
+            'aria-label',
+            `${site.name}: ${downDays === 0 ? 'no downtime' : `downtime on ${downDays} day${downDays === 1 ? '' : 's'}`} in the past 90 days`,
+          );
+        });
+        attachTooltips(card);
+        return card;
+      }
+
+      function attachTooltips(card) {
+        let tooltip = null;
+        let active = null;
+
+        const hide = () => {
+          tooltip?.remove();
+          tooltip = null;
+          active?.classList.remove('active');
+          active = null;
+        };
+
+        const show = (rect) => {
+          hide();
+          const minutes = Number(rect.dataset.minutes);
+          const level = 'untracked' in rect.dataset ? NO_DATA : severityFor(minutes);
+          tooltip = document.createElement('div');
+          tooltip.className = 'tooltip';
+          tooltip.innerHTML = `<strong>${formatDay(rect.dataset.day)}</strong>
+            <div class="detail"><span class="dot" style="background:${level.color}"></span>${
+              minutes ? `${level.label}: down for ${formatMinutes(minutes)}` : level.label
+            }</div>`;
+          card.appendChild(tooltip);
+
+          const cardBox = card.getBoundingClientRect();
+          const barBox = rect.getBoundingClientRect();
+          const half = tooltip.offsetWidth / 2;
+          const center = barBox.left + barBox.width / 2 - cardBox.left;
+          tooltip.style.left = `${Math.min(Math.max(center, half + 8), cardBox.width - half - 8)}px`;
+          tooltip.style.top = `${barBox.bottom - cardBox.top + 10}px`;
+          active = rect;
+          rect.classList.add('active');
+        };
+
+        // Bars are thin, so the whole strip picks the day under the pointer, gaps included.
+        card.querySelectorAll('.bars').forEach((svg) => {
+          const rects = Array.from(svg.querySelectorAll('rect'));
+          const pick = (event) => {
+            const box = svg.getBoundingClientRect();
+            const index = Math.floor(((event.clientX - box.left) / box.width) * rects.length);
+            const rect = rects[Math.min(Math.max(index, 0), rects.length - 1)];
+            if (rect !== active) show(rect);
+          };
+          svg.addEventListener('pointermove', pick);
+          svg.addEventListener('pointerdown', pick);
+        });
+        card.addEventListener('pointerleave', hide);
+      }
+
+      function renderBanner(sites) {
+        const banner = document.getElementById('banner');
+        const down = sites.filter((site) => site.status === 'down').length;
+        const degraded = sites.filter((site) => site.status === 'degraded').length;
+
+        let state = 'ok';
+        let text = 'All Systems Operational';
+        if (down === sites.length) {
+          state = 'down';
+          text = 'Major Outage';
+        } else if (down > 0) {
+          state = 'down';
+          text = 'Partial Outage';
+        } else if (degraded > 0) {
+          state = 'degraded';
+          text = 'Degraded Performance';
+        }
+
+        banner.dataset.state = state;
+        banner.innerHTML = `${ICONS[state === 'ok' ? 'ok' : state].replace('fill="#1f883d"', 'fill="rgba(255,255,255,0.25)"')}<span>${text}</span>`;
+        banner.querySelector('svg').setAttribute('width', '28');
+      }
+
+      function renderIncidents(issues) {
+        const list = document.getElementById('incidents');
+        if (!issues.length) {
+          list.innerHTML = '<div class="empty">No incidents reported in the past 90 days.</div>';
+          return;
+        }
+        list.innerHTML = issues
+          .slice(0, 5)
+          .map((issue) => {
+            const opened = new Date(issue.created_at);
+            const closed = issue.closed_at ? new Date(issue.closed_at) : null;
+            const minutes = closed ? Math.max(1, Math.round((closed - opened) / 60000)) : null;
+            const when = opened.toLocaleString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
+              timeZoneName: 'short',
+            });
+            const status = closed ? `Resolved after ${formatMinutes(minutes)}` : 'Ongoing';
+            return `<div class="incident"><a href="${issue.html_url}">${issue.title.replace(/^[^\w]+/u, '')}</a><p>${when} · ${status}</p></div>`;
+          })
+          .join('');
+      }
+
+      function sampleData() {
+        const daysAgo = (count) => {
+          const day = new Date();
+          day.setUTCDate(day.getUTCDate() - count);
+          return dayKey(day);
+        };
+        const sites = [
+          {
+            name: 'Website',
+            slug: 'website',
+            status: 'up',
+            dailyMinutesDown: { [daysAgo(78)]: 12, [daysAgo(35)]: 48, [daysAgo(12)]: 4 },
+          },
+          {
+            name: 'Sign-in & app',
+            slug: 'app',
+            status: 'up',
+            dailyMinutesDown: { [daysAgo(78)]: 12, [daysAgo(60)]: 190, [daysAgo(35)]: 48, [daysAgo(5)]: 22 },
+          },
+        ];
+        const at = (count, hour) => {
+          const day = new Date();
+          day.setUTCDate(day.getUTCDate() - count);
+          day.setUTCHours(hour, 10, 0, 0);
+          return day;
+        };
+        const incident = (title, count, hour, minutes) => ({
+          title,
+          html_url: '#',
+          created_at: at(count, hour).toISOString(),
+          closed_at: new Date(at(count, hour).getTime() + minutes * 60000).toISOString(),
+        });
+        const issues = [
+          incident('🛑 Sign-in & app is down', 5, 14, 22),
+          incident('🛑 Website is down', 35, 19, 48),
+          incident('🛑 Sign-in & app is down', 60, 13, 190),
+        ];
+        return { sites, issues };
+      }
+
+      /** When Upptime first checked a site, from its history file, so earlier days show as no data. */
+      async function startTimeFor(slug) {
+        try {
+          const response = await fetch(`${RAW_URL}/history/${slug}.yml`, { cache: 'no-store' });
+          if (!response.ok) return null;
+          const match = (await response.text()).match(/^startTime:\s*(\S+)/m);
+          return match ? match[1] : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function load() {
+        if (USE_SAMPLE) return sampleData();
+        const [summary, issues] = await Promise.all([
+          fetch(`${RAW_URL}/history/summary.json`, { cache: 'no-store' }).then((response) => {
+            if (!response.ok) throw new Error(`summary.json: ${response.status}`);
+            return response.json();
+          }),
+          fetch(ISSUES_URL)
+            .then((response) => (response.ok ? response.json() : []))
+            .catch(() => []),
+        ]);
+        const sites = await Promise.all(
+          summary.map(async (site) => ({ ...site, startTime: await startTimeFor(site.slug) })),
+        );
+        return { sites, issues: issues.filter((issue) => !issue.pull_request) };
+      }
+
+      load()
+        .then(({ sites, issues }) => {
+          renderBanner(sites);
+          const grid = document.getElementById('components');
+          sites.forEach((site) => grid.appendChild(renderComponent(site)));
+          renderIncidents(issues);
+        })
+        .catch(() => {
+          document.getElementById('banner').textContent = 'Status is unavailable right now. Try again in a minute.';
+        });
+    </script>
+  </body>
+</html>
