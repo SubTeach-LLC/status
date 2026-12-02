@@ -6,7 +6,7 @@ Uptime checks for [SubTeach](https://mysubteach.com), published at [status.mysub
 
 ## Scheduling maintenance
 
-Open a new issue from the **Scheduled maintenance** template, set the times and the affected checks, and submit it. The status page shows it until it ends, and outages of the checks you list aren't counted during the window. Close the issue to cancel it or end it early.
+Open a new issue from the **Scheduled maintenance** template, set the times and the affected checks, and submit it. The status page shows it until it ends, and outages of the checks you list aren't counted during the window. Close the issue to cancel it or end it early. The page only shows maintenance opened by members of the SubTeach-LLC org or collaborators on this repo, so an issue from anyone else never appears there.
 
 ## What's here
 

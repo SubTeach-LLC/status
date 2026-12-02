@@ -79,6 +79,7 @@ function planned(title, note, startsInHours, lastsHours, affected, { closed = fa
     title,
     html_url: '#',
     body: `${note}\n\n<!--\nstart: ${fromNow(startsInHours)}\nend: ${fromNow(startsInHours + lastsHours)}\n${affected}\n-->`,
+    author_association: 'MEMBER',
     closed_at: closed ? fromNow(startsInHours + lastsHours + 0.1) : null,
   };
 }

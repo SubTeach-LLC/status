@@ -1,8 +1,12 @@
 import { escapeHtml, formatList, formatWindow } from './format.js';
 
+// Anyone can open an issue on a public repo, so only people with access to it can post maintenance.
+const TRUSTED_AUTHORS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+
 /** Reads `maintenance` issues into events, each with a phase: upcoming, active, done or cancelled. */
 export function maintenanceEvents(issues, now = new Date()) {
   return issues
+    .filter((issue) => TRUSTED_AUTHORS.has(issue.author_association))
     .map(parseEvent)
     .filter(Boolean)
     .map((event) => ({ ...event, phase: phaseOf(event, now) }));

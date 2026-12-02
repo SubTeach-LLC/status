@@ -24,6 +24,7 @@ export function makeMaintenanceIssue({
     title: 'Database upgrade',
     html_url: 'https://github.com/SubTeach-LLC/status/issues/12',
     body: `<!--\nstart: ${start}\nend: ${end}\n${affects}\n-->\n\n${note}`,
+    author_association: 'MEMBER',
     closed_at: null,
     ...overrides,
   };

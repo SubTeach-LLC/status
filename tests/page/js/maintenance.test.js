@@ -93,6 +93,33 @@ describe('maintenanceEvents', () => {
     });
   }
 
+  for (const association of ['OWNER', 'MEMBER', 'COLLABORATOR']) {
+    it(`reads an issue opened by an ${association.toLowerCase()} of the repo`, () => {
+      const events = maintenanceEvents([makeMaintenanceIssue({ author_association: association })], BEFORE);
+
+      assert.deepEqual(
+        events.map((event) => event.title),
+        ['Database upgrade'],
+      );
+    });
+  }
+
+  for (const association of ['CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER', 'NONE', undefined]) {
+    it(`skips an issue opened by someone without access (${association ?? 'unknown'})`, () => {
+      const issues = [
+        makeMaintenanceIssue({ title: 'Emergency shutdown', author_association: association }),
+        makeMaintenanceIssue(),
+      ];
+
+      const events = maintenanceEvents(issues, BEFORE);
+
+      assert.deepEqual(
+        events.map((event) => event.title),
+        ['Database upgrade'],
+      );
+    });
+  }
+
   const phases = [
     ['upcoming', 'before the window', '2026-12-06T09:59:59Z', null],
     ['active', 'at the start', '2026-12-06T10:00:00Z', null],
