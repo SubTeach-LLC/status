@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Website",
+    "url": "https://mysubteach.com",
+    "icon": "https://icons.duckduckgo.com/ip3/mysubteach.com.ico",
+    "slug": "website",
+    "status": "up",
+    "uptime": "100.00%",
+    "uptimeDay": "100.00%",
+    "uptimeWeek": "100.00%",
+    "uptimeMonth": "100.00%",
+    "uptimeYear": "100.00%",
+    "time": 135,
+    "timeDay": 135,
+    "timeWeek": 135,
+    "timeMonth": 135,
+    "timeYear": 135,
+    "dailyMinutesDown": {}
+  },
+  {
+    "name": "Sign-in & app",
+    "url": "https://mysubteach.com/api/ping",
+    "icon": "https://icons.duckduckgo.com/ip3/mysubteach.com.ico",
+    "slug": "app",
+    "status": "up",
+    "uptime": "100.00%",
+    "uptimeDay": "100.00%",
+    "uptimeWeek": "100.00%",
+    "uptimeMonth": "100.00%",
+    "uptimeYear": "100.00%",
+    "time": 90,
+    "timeDay": 90,
+    "timeWeek": 90,
+    "timeMonth": 90,
+    "timeYear": 90,
+    "dailyMinutesDown": {}
+  }
+]
