@@ -42,10 +42,10 @@ describe('rateDays', () => {
     assert.equal(day.label, 'No downtime');
   });
 
-  it('marks days before monitoring began as not monitored', () => {
+  it('marks days before monitoring began as no data', () => {
     const [day] = rateDays(['2026-11-29'], { '2026-11-29': 30 }, '2026-11-30');
 
-    assert.deepEqual(day, { key: '2026-11-29', minutes: 0, tracked: false, level: 'none', label: 'Not monitored yet' });
+    assert.deepEqual(day, { key: '2026-11-29', minutes: 0, tracked: false, level: 'none', label: 'No data' });
   });
 
   it('tracks the day monitoring began', () => {

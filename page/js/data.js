@@ -34,7 +34,7 @@ async function fetchIssues(label) {
   }
 }
 
-// Days before Upptime's first check of a service show as not monitored.
+// Days before Upptime's first check of a service show as no data.
 async function fetchStartTime(slug) {
   try {
     const response = await fetch(`${RAW_URL}/history/${slug}.yml`, { cache: 'no-store' });

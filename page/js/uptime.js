@@ -9,7 +9,7 @@ const SEVERITY = [
   { max: Infinity, level: 'major', label: 'Major outage' },
 ];
 
-const UNTRACKED = { level: 'none', label: 'Not monitored yet' };
+const UNTRACKED = { level: 'none', label: 'No data' };
 
 /** Returns a date's UTC day as a YYYY-MM-DD key, the way Upptime keys its daily downtime. */
 export const dayKey = (date) => date.toISOString().slice(0, 10);
