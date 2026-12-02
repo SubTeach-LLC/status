@@ -45,3 +45,8 @@ export function makeMaintenanceEvent(overrides = {}) {
     ...overrides,
   };
 }
+
+/** A service from Upptime's summary.json, with its downtime by day. */
+export function makeSite(overrides = {}) {
+  return { name: 'Website', slug: 'website', status: 'up', dailyMinutesDown: {}, ...overrides };
+}

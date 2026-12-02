@@ -51,12 +51,13 @@ describe('index.html', () => {
     );
   });
 
-  it('keeps only the live sections out of search snippets', () => {
-    const hidden = attributesOf(html, 'section').filter((section) => 'data-nosnippet' in section);
+  it('keeps only the live parts out of search snippets', () => {
+    const elements = ['div', 'section'].flatMap((tag) => attributesOf(html, tag));
+    const hidden = elements.filter((element) => 'data-nosnippet' in element);
 
     assert.deepEqual(
-      hidden.map((section) => section['aria-labelledby']),
-      ['maintenance-title', 'uptime-title', 'incidents-title'],
+      hidden.map((element) => element['aria-labelledby'] ?? element.id),
+      ['overall', 'maintenance-title', 'history-title', 'incidents-title'],
     );
   });
 });

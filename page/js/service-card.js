@@ -16,7 +16,9 @@ const STATES = {
 // Upptime still records a service as down during planned work, so the badge says why.
 const UNDER_MAINTENANCE = { tone: 'info', label: 'Maintenance' };
 
-/** Builds a service's card: its status, one bar per day, and its uptime. */
+const upFor = (percent) => (percent === '—' ? 'Not checked yet' : `Up <strong>${percent}</strong> of the time`);
+
+/** Builds a service's card: its status, one bar per day, and how much of the time it was up. */
 export function serviceCard(site, index, underMaintenance) {
   const wide = rateDays(lastDays(WIDE_DAYS), site.dailyMinutesDown ?? {}, site.startTime?.slice(0, 10));
   const narrow = wide.slice(-NARROW_DAYS);
@@ -42,7 +44,7 @@ export function serviceCard(site, index, underMaintenance) {
     <div class="scale">
       <span>${responsive(`${WIDE_DAYS} days ago`, `${NARROW_DAYS} days ago`)}</span>
       <span class="rule"></span>
-      <span><strong>${responsive(uptimePercent(wide), uptimePercent(narrow))}</strong> uptime</span>
+      <span>${responsive(upFor(uptimePercent(wide)), upFor(uptimePercent(narrow)))}</span>
       <span class="rule"></span>
       <span>Today</span>
     </div>`;

@@ -36,7 +36,7 @@ Run the tests with `pnpm test` (or `npm test`). They use Node's built-in test ru
 
 ## Search
 
-The page is meant to be indexed. Its canonical address is https://status.mysubteach.com/, and the maintenance, uptime and incident sections carry `data-nosnippet` so Google never quotes a status that has since changed; snippets come from the description and the hero instead. The share image shows no live status for the same reason, since Slack and other apps cache it.
+The page is meant to be indexed. Its canonical address is https://status.mysubteach.com/, and the status banner and the maintenance, history and incident sections carry `data-nosnippet` so Google never quotes a status that has since changed; snippets come from the description instead. The share image shows no live status for the same reason, since Slack and other apps cache it.
 
 ## Security
 

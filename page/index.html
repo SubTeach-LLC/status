@@ -28,7 +28,7 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="SubTeach Status: live uptime for SubTeach." />
+    <meta property="og:image:alt" content="SubTeach Status: is SubTeach working?" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="assets/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -75,6 +75,7 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/overall.css" />
     <link rel="stylesheet" href="css/uptime.css" />
     <link rel="stylesheet" href="css/maintenance.css" />
     <link rel="stylesheet" href="css/incidents.css" />
@@ -100,16 +101,17 @@
             <strong>System status</strong>
             <span class="mark" aria-hidden="true"></span>
           </p>
-          <h1 id="hero-title">Live uptime for <span class="hl">SubTeach</span>.</h1>
-          <p class="lead">
-            We check the SubTeach website and app every 5 minutes. Below is how each one is doing right now, its uptime
-            day by day, and any past incidents.
-          </p>
+          <h1 id="hero-title">Is <span class="hl">SubTeach</span> working?</h1>
         </div>
       </div>
     </section>
 
     <main class="wrap">
+      <div class="overall" id="overall" data-tone="loading" role="status" data-nosnippet data-reveal>
+        <span class="overall-pulse" aria-hidden="true"></span>
+        <div><p class="overall-title">Checking SubTeach&hellip;</p></div>
+      </div>
+
       <section class="section" id="maintenance" aria-labelledby="maintenance-title" data-nosnippet hidden>
         <div class="section-head">
           <h2 id="maintenance-title">Scheduled maintenance</h2>
@@ -117,10 +119,9 @@
         <div class="stack" id="maintenance-list"></div>
       </section>
 
-      <section class="section" aria-labelledby="uptime-title" data-nosnippet>
+      <section class="section" aria-labelledby="history-title" data-nosnippet>
         <div class="section-head">
-          <h2 id="uptime-title">Uptime</h2>
-          <p>Past <span class="wide-only">90</span><span class="narrow-only">30</span> days</p>
+          <h2 id="history-title">Past <span class="wide-only">90</span><span class="narrow-only">30</span> days</h2>
         </div>
         <div class="stack" id="services" aria-busy="true">
           <div class="card service skeleton" aria-hidden="true">
