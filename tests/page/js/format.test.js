@@ -3,14 +3,14 @@ import { describe, it } from 'node:test';
 
 import {
   escapeHtml,
+  formatDay,
   formatList,
-  formatLocalDay,
   formatMinutes,
   formatMoment,
-  formatUtcDay,
   formatWindow,
 } from '../../../page/js/format.js';
 import { plainSpaces } from '../../html.js';
+import { useTimeZone } from '../../time-zone.js';
 
 describe('escapeHtml', () => {
   it('escapes characters that would start markup or end an attribute', () => {
@@ -29,29 +29,31 @@ describe('escapeHtml', () => {
   });
 });
 
-describe('formatUtcDay', () => {
-  it('formats a day key as its UTC date', () => {
-    assert.equal(formatUtcDay('2026-11-20'), 'Nov 20, 2026 UTC');
-  });
-});
-
-describe('formatLocalDay', () => {
-  it('labels a UTC day with the local date it mostly covers', () => {
-    assert.equal(formatLocalDay('2026-11-20'), 'Nov 20, 2026 PST');
+describe('formatDay', () => {
+  it('formats a day key as its date', () => {
+    assert.equal(formatDay('2026-11-20'), 'Nov 20, 2026');
   });
 
-  it('names daylight time for a summer day', () => {
-    assert.equal(formatLocalDay('2026-07-04'), 'Jul 4, 2026 PDT');
-  });
+  it('keeps the same date for a viewer already into the next day', (t) => {
+    useTimeZone(t, 'Pacific/Kiritimati');
 
-  it('names the zone in effect by midday UTC on the day the clocks go back', () => {
-    assert.equal(formatLocalDay('2026-11-01'), 'Nov 1, 2026 PST');
+    assert.equal(formatDay('2026-11-20'), 'Nov 20, 2026');
   });
 });
 
 describe('formatMoment', () => {
   it('formats a moment in the local time zone', () => {
     assert.equal(plainSpaces(formatMoment(new Date('2026-11-27T14:10:00Z'))), 'Nov 27, 6:10 AM PST');
+  });
+
+  it('formats a moment in UTC when asked', () => {
+    assert.equal(plainSpaces(formatMoment(new Date('2026-11-27T14:10:00Z'), 'UTC')), 'Nov 27, 2:10 PM UTC');
+  });
+
+  it('follows the viewer’s time zone', (t) => {
+    useTimeZone(t, 'America/New_York');
+
+    assert.equal(plainSpaces(formatMoment(new Date('2026-11-27T14:10:00Z'))), 'Nov 27, 9:10 AM EST');
   });
 });
 
@@ -66,6 +68,12 @@ describe('formatWindow', () => {
     const window = formatWindow(new Date('2026-12-06T07:00:00Z'), new Date('2026-12-06T09:30:00Z'));
 
     assert.equal(plainSpaces(window), 'Sat, Dec 5, 11:00 PM PST – Sun, Dec 6, 1:30 AM PST');
+  });
+
+  it('formats a window in UTC when asked', () => {
+    const window = formatWindow(new Date('2026-12-06T10:00:00Z'), new Date('2026-12-06T12:00:00Z'), 'UTC');
+
+    assert.equal(plainSpaces(window), 'Sun, Dec 6, 10:00 AM – 12:00 PM UTC');
   });
 });
 

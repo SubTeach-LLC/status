@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { incidentRows } from '../../../page/js/incidents.js';
 import { makeMaintenanceEvent, makeOutage } from '../../factories.js';
 import { contentsOf, contentsOfClass, plainSpaces } from '../../html.js';
+import { useTimeZone } from '../../time-zone.js';
 
 const hrefs = (html) => [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
 
@@ -12,15 +13,26 @@ describe('incidentRows', () => {
     assert.equal(
       plainSpaces(incidentRows([makeOutage()], [])),
       '<li class="incident"><div><a href="https://github.com/SubTeach-LLC/status/issues/7">Sign-in &amp; app is down</a>' +
-        '<p>Nov 27, 6:10 AM PST &middot; Down for 22 minutes</p></div>' +
+        '<p class="incident-detail">Nov 27, 6:10 AM PST &middot; Down for 22 minutes</p>' +
+        '<p class="incident-utc">Nov 27, 2:10 PM UTC</p></div>' +
         '<span class="badge" data-tone="ok">Resolved</span></li>',
     );
+  });
+
+  it('leaves out the UTC line for a viewer already on UTC', (t) => {
+    useTimeZone(t, 'UTC');
+
+    const html = incidentRows([makeOutage()], [makeMaintenanceEvent({ phase: 'done' })]);
+
+    assert.deepEqual(contentsOfClass(html, 'incident-utc'), []);
   });
 
   it('says an open outage is being worked on', () => {
     const html = incidentRows([makeOutage({ closed_at: null })], []);
 
-    assert.deepEqual(contentsOf(html, 'p'), ['Nov 27, 6:10 AM PST &middot; We&rsquo;re working on it']);
+    assert.deepEqual(contentsOfClass(html, 'incident-detail'), [
+      'Nov 27, 6:10 AM PST &middot; We&rsquo;re working on it',
+    ]);
   });
 
   it('badges an open outage "Ongoing"', () => {
@@ -39,7 +51,7 @@ describe('incidentRows', () => {
     it(`rounds an outage of ${length} to "${expected}"`, () => {
       const html = incidentRows([makeOutage({ closed_at: closedAt })], []);
 
-      assert.deepEqual(contentsOf(html, 'p'), [`Nov 27, 6:10 AM PST &middot; ${expected}`]);
+      assert.deepEqual(contentsOfClass(html, 'incident-detail'), [`Nov 27, 6:10 AM PST &middot; ${expected}`]);
     });
   }
 
@@ -93,7 +105,7 @@ describe('incidentRows', () => {
     const html = incidentRows(outages, []);
 
     assert.deepEqual(
-      contentsOf(html, 'p').map((detail) => detail.split(',')[0]),
+      contentsOfClass(html, 'incident-detail').map((detail) => detail.split(',')[0]),
       ['Nov 20', 'Nov 14', 'Nov 11', 'Nov 9', 'Nov 7'],
     );
   });
@@ -102,7 +114,8 @@ describe('incidentRows', () => {
     assert.equal(
       plainSpaces(incidentRows([], [makeMaintenanceEvent({ phase: 'done' })])),
       '<li class="incident"><div><a href="https://github.com/SubTeach-LLC/status/issues/12">Database upgrade</a>' +
-        '<p>Sun, Dec 6, 2:00 – 4:00 AM PST &middot; Planned maintenance</p></div>' +
+        '<p class="incident-detail">Sun, Dec 6, 2:00 – 4:00 AM PST &middot; Planned maintenance</p>' +
+        '<p class="incident-utc">Sun, Dec 6, 10:00 AM – 12:00 PM UTC</p></div>' +
         '<span class="badge" data-tone="info">Maintenance</span></li>',
     );
   });
@@ -118,7 +131,7 @@ describe('incidentRows', () => {
   it('ends maintenance when its issue closed, if that was early', () => {
     const event = makeMaintenanceEvent({ phase: 'done', closedAt: new Date('2026-12-06T11:00:00Z') });
 
-    assert.deepEqual(contentsOf(incidentRows([], [event]), 'p'), [
+    assert.deepEqual(contentsOfClass(incidentRows([], [event]), 'incident-detail'), [
       'Sun, Dec 6, 2:00 – 3:00 AM PST &middot; Planned maintenance',
     ]);
   });
@@ -126,7 +139,7 @@ describe('incidentRows', () => {
   it('keeps the planned end when the issue closed after it', () => {
     const event = makeMaintenanceEvent({ phase: 'done', closedAt: new Date('2026-12-06T12:04:00Z') });
 
-    assert.deepEqual(contentsOf(incidentRows([], [event]), 'p'), [
+    assert.deepEqual(contentsOfClass(incidentRows([], [event]), 'incident-detail'), [
       'Sun, Dec 6, 2:00 – 4:00 AM PST &middot; Planned maintenance',
     ]);
   });

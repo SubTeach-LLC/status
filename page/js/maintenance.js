@@ -22,6 +22,8 @@ export function maintenanceCards(events, names) {
     .filter((event) => event.phase === 'active' || event.phase === 'upcoming')
     .sort((a, b) => a.start - b.start)
     .map((event, index) => {
+      const when = formatWindow(event.start, event.end);
+      const whenUtc = formatWindow(event.start, event.end, 'UTC');
       const affects = affectsText(event, names);
       const badge =
         event.phase === 'active'
@@ -30,7 +32,8 @@ export function maintenanceCards(events, names) {
       return `
         <article class="card maintenance" data-reveal style="--reveal-delay:${index * 80}ms">
           <div class="maintenance-head"><h3>${escapeHtml(event.title)}</h3>${badge}</div>
-          <p class="maintenance-when">${formatWindow(event.start, event.end)}</p>
+          <p class="maintenance-when">${when}</p>
+          ${whenUtc === when ? '' : `<p class="maintenance-utc">${whenUtc}</p>`}
           ${event.note ? `<p class="maintenance-note">${escapeHtml(event.note)}</p>` : ''}
           ${affects ? `<p class="maintenance-affects">${escapeHtml(affects)}</p>` : ''}
         </article>`;

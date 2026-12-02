@@ -25,6 +25,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.maintenance-utc {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--gray-400);
+  font-variant-numeric: tabular-nums;
+}
+
 .maintenance-note {
   max-width: 65ch;
   margin: 0.75rem 0 0;

@@ -29,22 +29,32 @@ function outageRow(issue) {
   const badge = closed
     ? '<span class="badge" data-tone="ok">Resolved</span>'
     : '<span class="badge" data-tone="bad">Ongoing</span>';
-  return row(issue.html_url, issue.title, `${formatMoment(opened)} &middot; ${detail}`, badge);
+  return row({
+    url: issue.html_url,
+    title: issue.title,
+    when: formatMoment(opened),
+    whenUtc: formatMoment(opened, 'UTC'),
+    detail,
+    badge,
+  });
 }
 
 function maintenanceRow(event) {
   const end = event.closedAt && event.closedAt < event.end ? event.closedAt : event.end;
-  return row(
-    event.url,
-    event.title,
-    `${formatWindow(event.start, end)} &middot; Planned maintenance`,
-    '<span class="badge" data-tone="info">Maintenance</span>',
-  );
+  return row({
+    url: event.url,
+    title: event.title,
+    when: formatWindow(event.start, end),
+    whenUtc: formatWindow(event.start, end, 'UTC'),
+    detail: 'Planned maintenance',
+    badge: '<span class="badge" data-tone="info">Maintenance</span>',
+  });
 }
 
 // Upptime starts outage titles with an emoji, which the badge already covers.
-function row(url, title, detail, badge) {
+function row({ url, title, when, whenUtc, detail, badge }) {
   const href = /^https:\/\/github\.com\//.test(url) ? url : '#';
   const text = escapeHtml(title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ''));
-  return `<li class="incident"><div><a href="${href}">${text}</a><p>${detail}</p></div>${badge}</li>`;
+  const utc = whenUtc === when ? '' : `<p class="incident-utc">${whenUtc}</p>`;
+  return `<li class="incident"><div><a href="${href}">${text}</a><p class="incident-detail">${when} &middot; ${detail}</p>${utc}</div>${badge}</li>`;
 }

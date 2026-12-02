@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { maintenanceCards, maintenanceEvents, servicesInMaintenance } from '../../../page/js/maintenance.js';
 import { makeMaintenanceEvent, makeMaintenanceIssue } from '../../factories.js';
 import { contentsOf, contentsOfClass } from '../../html.js';
+import { useTimeZone } from '../../time-zone.js';
 
 const BEFORE = new Date('2026-12-05T18:00:00Z');
 const START = new Date('2026-12-06T10:00:00Z');
@@ -167,6 +168,20 @@ describe('maintenanceCards', () => {
     const html = maintenanceCards([makeMaintenanceEvent()], NAMES);
 
     assert.deepEqual(contentsOfClass(html, 'maintenance-when'), ['Sun, Dec 6, 2:00 – 4:00 AM PST']);
+  });
+
+  it('shows the window in UTC under the local time', () => {
+    const html = maintenanceCards([makeMaintenanceEvent()], NAMES);
+
+    assert.deepEqual(contentsOfClass(html, 'maintenance-utc'), ['Sun, Dec 6, 10:00 AM – 12:00 PM UTC']);
+  });
+
+  it('leaves out the UTC line for a viewer already on UTC', (t) => {
+    useTimeZone(t, 'UTC');
+
+    const html = maintenanceCards([makeMaintenanceEvent()], NAMES);
+
+    assert.deepEqual(contentsOfClass(html, 'maintenance-utc'), []);
   });
 
   it('says which services may be unavailable or slow, by name', () => {

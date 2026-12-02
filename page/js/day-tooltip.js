@@ -1,4 +1,4 @@
-import { formatLocalDay, formatUtcDay } from './format.js';
+import { formatDay } from './format.js';
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
@@ -17,16 +17,13 @@ export function attachDayTooltips(card, name, strips) {
 
   const show = (bar, day, announce) => {
     hide();
-    const local = formatLocalDay(day.key);
-    const utc = formatUtcDay(day.key);
-    const showUtc = utc !== local;
+    const date = formatDay(day.key);
 
     tooltip = document.createElement('div');
     tooltip.className = 'tooltip';
     tooltip.setAttribute('aria-hidden', 'true');
     tooltip.innerHTML = `
-      <strong>${local}</strong>
-      ${showUtc ? `<span class="tooltip-utc">${utc}</span>` : ''}
+      <strong>${date}</strong>
       <span class="tooltip-detail"><span class="dot" data-level="${day.level}"></span>${day.label}</span>`;
     card.append(tooltip);
     card.classList.add('tooltip-open');
@@ -40,9 +37,7 @@ export function attachDayTooltips(card, name, strips) {
 
     active = bar;
     bar.classList.add('active');
-    if (announce) {
-      document.getElementById('live').textContent = `${name}, ${local}${showUtc ? ` (${utc})` : ''}: ${day.label}`;
-    }
+    if (announce) document.getElementById('live').textContent = `${name}, ${date}: ${day.label}`;
   };
 
   for (const { strip, days } of strips) {
