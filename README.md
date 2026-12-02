@@ -29,7 +29,7 @@ Module scripts don't run from `file://`, so serve the folder:
 python3 -m http.server 8000 -d page
 ```
 
-Then open http://localhost:8000. Add `?sample` to see made-up data, or `?sample=slow`, `?sample=down`, `?sample=new` or `?sample=maintenance` for the other states. Format with Prettier (`.prettierrc`) before you commit.
+Then open http://localhost:8000. Add `?sample` to see made-up data, or `?sample=slow`, `?sample=down`, `?sample=new`, `?sample=maintenance` or `?sample=limited` (GitHub refused the issue requests) for the other states. Format with Prettier (`.prettierrc`) before you commit.
 
 Run the tests with `pnpm test` (or `npm test`). They use Node's built-in test runner, so there's nothing to install; you need Node 22 or later. They run in Pacific time, so expected times read as PST.
 

@@ -117,19 +117,38 @@ describe('loadStatus', () => {
     assert.deepEqual(outages, [makeOutage()]);
   });
 
-  it('shows no outages when GitHub refuses the request', async (t) => {
-    serve(t, { [issuesUrl('status')]: status(403) });
+  it('returns an empty outage list when there have been no outages', async (t) => {
+    serve(t, { [issuesUrl('status')]: json([]) });
 
     const { outages } = await loadStatus();
 
     assert.deepEqual(outages, []);
   });
 
-  it('shows no maintenance when the request can’t be made', async (t) => {
+  it('returns no outage list when GitHub refuses the request', async (t) => {
+    serve(t, { [issuesUrl('status')]: status(403) });
+
+    const { outages } = await loadStatus();
+
+    assert.equal(outages, null);
+  });
+
+  it('returns no maintenance list when the request can’t be made', async (t) => {
     serve(t, { [issuesUrl('maintenance')]: offline });
 
     const { maintenance } = await loadStatus();
 
-    assert.deepEqual(maintenance, []);
+    assert.equal(maintenance, null);
+  });
+
+  it('still loads uptime when GitHub refuses the issue requests', async (t) => {
+    serve(t, { [issuesUrl('status')]: status(403), [issuesUrl('maintenance')]: status(403) });
+
+    const { sites } = await loadStatus();
+
+    assert.deepEqual(
+      sites.map((site) => site.slug),
+      ['website', 'app'],
+    );
   });
 });

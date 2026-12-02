@@ -3,7 +3,7 @@ import { BRANCH, REPO } from './config.js';
 const RAW_URL = `https://raw.githubusercontent.com/${REPO}/${BRANCH}`;
 const issuesUrl = (label) => `https://api.github.com/repos/${REPO}/issues?state=all&labels=${label}&per_page=10`;
 
-/** Loads each service's daily downtime, plus the outage and maintenance issues, from the status repo. */
+/** Loads each service's daily downtime, plus the outage and maintenance issues (null if GitHub didn't answer). */
 export async function loadStatus() {
   const [summary, outages, maintenance] = await Promise.all([
     fetchSummary(),
@@ -22,15 +22,15 @@ async function fetchSummary() {
   return response.json();
 }
 
-// Without issues the page still shows uptime, so a failed request means no rows, not an error.
+// GitHub allows 60 of these an hour per IP, and a school shares one, so a refusal must not fail the page.
 async function fetchIssues(label) {
   try {
     const response = await fetch(issuesUrl(label));
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const issues = await response.json();
     return issues.filter((issue) => !issue.pull_request);
   } catch {
-    return [];
+    return null;
   }
 }
 

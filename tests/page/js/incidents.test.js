@@ -150,4 +150,11 @@ describe('incidentRows', () => {
       '<li class="empty"><strong>Perfect attendance.</strong> No incidents have been reported.</li>',
     );
   });
+
+  it('says incidents couldn’t be loaded when the outage list is missing', () => {
+    assert.equal(
+      incidentRows(null, [makeMaintenanceEvent({ phase: 'done' })]),
+      '<li class="empty">Incidents couldn&rsquo;t be loaded right now. The status above is still up to date.</li>',
+    );
+  });
 });

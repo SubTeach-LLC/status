@@ -2,8 +2,11 @@ import { escapeHtml, formatMinutes, formatMoment, formatWindow } from './format.
 
 const SHOWN = 5;
 
-/** Builds the past-incidents list: outages and finished maintenance, newest first. */
+/** Builds the past-incidents list: outages and finished maintenance, newest first. `outages` is null when GitHub didn't answer. */
 export function incidentRows(outages, events) {
+  if (outages === null) {
+    return '<li class="empty">Incidents couldn&rsquo;t be loaded right now. The status above is still up to date.</li>';
+  }
   const rows = [
     ...outages.map((issue) => ({ at: new Date(issue.created_at), html: outageRow(issue) })),
     ...events

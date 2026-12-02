@@ -76,4 +76,19 @@ describe('sampleStatus', () => {
 
     assert.deepEqual([outages, maintenance], [[], []]);
   });
+
+  it('leaves out both issue lists for ?sample=limited', () => {
+    const { outages, maintenance } = sampleStatus('limited');
+
+    assert.deepEqual([outages, maintenance], [null, null]);
+  });
+
+  it('still shows uptime for ?sample=limited', () => {
+    const { sites } = sampleStatus('limited');
+
+    assert.deepEqual(
+      sites.map((site) => site.status),
+      ['up', 'up'],
+    );
+  });
 });

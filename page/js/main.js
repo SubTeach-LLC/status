@@ -11,7 +11,7 @@ async function render() {
   const { sites, outages, maintenance } = sample === null ? await loadStatus() : sampleStatus(sample);
   if (!sites.length) throw new Error('summary.json lists no sites');
 
-  const events = maintenanceEvents(maintenance);
+  const events = maintenanceEvents(maintenance ?? []);
   const names = Object.fromEntries(sites.map((site) => [site.slug, site.name]));
   const cards = maintenanceCards(events, names);
   byId('maintenance').hidden = !cards;

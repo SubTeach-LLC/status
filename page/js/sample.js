@@ -5,7 +5,7 @@ const HOUR = 60 * 60 * 1000;
 const UPGRADE_NOTE =
   'We’re moving SubTeach to a faster database. Signing in, posting absences and picking up jobs will be paused while we switch over.';
 
-/** Made-up status for previewing the page: `?sample`, or `?sample=slow`, `down`, `new` or `maintenance`. */
+/** Made-up status for previewing the page: `?sample`, or `?sample=slow`, `down`, `new`, `maintenance` or `limited`. */
 export function sampleStatus(variant) {
   if (variant === 'new') {
     const startTime = `${dayKey(daysAgo(9))}T15:00:00Z`;
@@ -47,6 +47,9 @@ export function sampleStatus(variant) {
       : planned('Database upgrade', UPGRADE_NOTE, 70, 2, 'expectedDown: app\nexpectedDegraded: website'),
     planned('Server update', 'Routine security updates.', -480, 1, 'expectedDown: app', { closed: true }),
   ];
+
+  // What a viewer sees once GitHub has refused their issue requests for the hour.
+  if (variant === 'limited') return { sites, outages: null, maintenance: null };
 
   return { sites, outages, maintenance };
 }
