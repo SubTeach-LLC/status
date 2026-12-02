@@ -17,7 +17,8 @@
   border-top: 0;
 }
 
-.incident a {
+.incident a,
+.incident-title {
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--blue-950);

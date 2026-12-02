@@ -68,9 +68,9 @@ describe('incidentRows', () => {
   });
 
   it('keeps punctuation at the start of a title', () => {
-    const event = makeMaintenanceEvent({ title: '(Rescheduled) Database upgrade', phase: 'done' });
+    const html = incidentRows([makeOutage({ title: '(Partial) Sign-in & app is down' })], []);
 
-    assert.deepEqual(contentsOf(incidentRows([], [event]), 'a'), ['(Rescheduled) Database upgrade']);
+    assert.deepEqual(contentsOf(html, 'a'), ['(Partial) Sign-in &amp; app is down']);
   });
 
   it('escapes markup in a title', () => {
@@ -94,7 +94,7 @@ describe('incidentRows', () => {
 
     const html = incidentRows(outages, events);
 
-    assert.deepEqual(contentsOf(html, 'a'), ['Sign-in &amp; app is down', 'Database upgrade', 'Website is down']);
+    assert.deepEqual(contentsOfClass(html, 'badge'), ['Ongoing', 'Completed', 'Ongoing']);
   });
 
   it('shows the five most recent', () => {
@@ -113,10 +113,10 @@ describe('incidentRows', () => {
   it('describes finished maintenance', () => {
     assert.equal(
       plainSpaces(incidentRows([], [makeMaintenanceEvent({ phase: 'done' })])),
-      '<li class="incident"><div><a href="https://github.com/SubTeach-LLC/status/issues/12">Database upgrade</a>' +
-        '<p class="incident-detail">Sun, Dec 6, 2:00 – 4:00 AM PST &middot; Planned maintenance</p>' +
+      '<li class="incident"><div><span class="incident-title">Planned maintenance</span>' +
+        '<p class="incident-detail">Sun, Dec 6, 2:00 – 4:00 AM PST</p>' +
         '<p class="incident-utc">Sun, Dec 6, 10:00 AM – 12:00 PM UTC</p></div>' +
-        '<span class="badge" data-tone="info">Maintenance</span></li>',
+        '<span class="badge" data-tone="info">Completed</span></li>',
     );
   });
 
@@ -124,24 +124,26 @@ describe('incidentRows', () => {
     it(`leaves out ${phase} maintenance`, () => {
       const html = incidentRows([makeOutage()], [makeMaintenanceEvent({ phase })]);
 
-      assert.deepEqual(contentsOf(html, 'a'), ['Sign-in &amp; app is down']);
+      assert.deepEqual(contentsOfClass(html, 'badge'), ['Resolved']);
     });
   }
 
   it('ends maintenance when its issue closed, if that was early', () => {
     const event = makeMaintenanceEvent({ phase: 'done', closedAt: new Date('2026-12-06T11:00:00Z') });
 
-    assert.deepEqual(contentsOfClass(incidentRows([], [event]), 'incident-detail'), [
-      'Sun, Dec 6, 2:00 – 3:00 AM PST &middot; Planned maintenance',
-    ]);
+    assert.deepEqual(contentsOfClass(incidentRows([], [event]), 'incident-detail'), ['Sun, Dec 6, 2:00 – 3:00 AM PST']);
   });
 
   it('keeps the planned end when the issue closed after it', () => {
     const event = makeMaintenanceEvent({ phase: 'done', closedAt: new Date('2026-12-06T12:04:00Z') });
 
-    assert.deepEqual(contentsOfClass(incidentRows([], [event]), 'incident-detail'), [
-      'Sun, Dec 6, 2:00 – 4:00 AM PST &middot; Planned maintenance',
-    ]);
+    assert.deepEqual(contentsOfClass(incidentRows([], [event]), 'incident-detail'), ['Sun, Dec 6, 2:00 – 4:00 AM PST']);
+  });
+
+  it('keeps a maintenance issue’s title and link off the list', () => {
+    const html = incidentRows([], [makeMaintenanceEvent({ title: 'Move to Neon Postgres 17', phase: 'done' })]);
+
+    assert.deepEqual([/Neon/.test(html), hrefs(html)], [false, []]);
   });
 
   it('reports perfect attendance when nothing has happened', () => {

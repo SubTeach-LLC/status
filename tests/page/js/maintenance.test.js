@@ -158,11 +158,14 @@ describe('servicesInMaintenance', () => {
 describe('maintenanceCards', () => {
   it('orders windows soonest first', () => {
     const events = [
-      makeMaintenanceEvent({ title: 'Server update', start: new Date('2026-12-09T10:00:00Z') }),
-      makeMaintenanceEvent({ title: 'Database upgrade', phase: 'active' }),
+      makeMaintenanceEvent({ start: new Date('2026-12-09T10:00:00Z'), end: new Date('2026-12-09T12:00:00Z') }),
+      makeMaintenanceEvent({ phase: 'active' }),
     ];
 
-    assert.deepEqual(contentsOf(maintenanceCards(events, NAMES), 'h3'), ['Database upgrade', 'Server update']);
+    assert.deepEqual(contentsOf(maintenanceCards(events, NAMES), 'h3'), [
+      'Sun, Dec 6, 2:00 – 4:00 AM PST',
+      'Wed, Dec 9, 2:00 – 4:00 AM PST',
+    ]);
   });
 
   it('leaves out windows that are over or called off', () => {
@@ -172,7 +175,7 @@ describe('maintenanceCards', () => {
       makeMaintenanceEvent({ title: 'Database upgrade' }),
     ];
 
-    assert.deepEqual(contentsOf(maintenanceCards(events, NAMES), 'h3'), ['Database upgrade']);
+    assert.deepEqual(contentsOf(maintenanceCards(events, NAMES), 'h3'), ['Sun, Dec 6, 2:00 – 4:00 AM PST']);
   });
 
   it('is empty when nothing is coming up', () => {
@@ -185,10 +188,10 @@ describe('maintenanceCards', () => {
     assert.deepEqual(contentsOfClass(html, 'badge'), ['In progress']);
   });
 
-  it('badges an upcoming window "Scheduled"', () => {
+  it('leaves an upcoming window unbadged, since the section already says it’s scheduled', () => {
     const html = maintenanceCards([makeMaintenanceEvent({ phase: 'upcoming' })], NAMES);
 
-    assert.deepEqual(contentsOfClass(html, 'badge'), ['Scheduled']);
+    assert.deepEqual(contentsOfClass(html, 'badge'), []);
   });
 
   it('shows the window in local time', () => {
@@ -245,10 +248,10 @@ describe('maintenanceCards', () => {
     assert.deepEqual(contentsOfClass(html, 'maintenance-note'), []);
   });
 
-  it('escapes markup in the title', () => {
-    const html = maintenanceCards([makeMaintenanceEvent({ title: '<img src=x>' })], NAMES);
+  it('keeps the issue title off the page', () => {
+    const html = maintenanceCards([makeMaintenanceEvent({ title: 'Move to Neon Postgres 17' })], NAMES);
 
-    assert.deepEqual(contentsOf(html, 'h3'), ['&lt;img src=x&gt;']);
+    assert.doesNotMatch(html, /Neon/);
   });
 
   it('escapes markup in the note', () => {

@@ -20,7 +20,7 @@ export const servicesInMaintenance = (events) =>
       .flatMap((event) => [...event.expectedDown, ...event.expectedDegraded]),
   );
 
-/** Builds a card for each upcoming or active event, soonest first, or '' when there are none. */
+/** Builds a card for each upcoming or active event, soonest first, or '' when there are none. The issue title stays on GitHub. */
 export function maintenanceCards(events, names) {
   return events
     .filter((event) => event.phase === 'active' || event.phase === 'upcoming')
@@ -29,14 +29,10 @@ export function maintenanceCards(events, names) {
       const when = formatWindow(event.start, event.end);
       const whenUtc = formatWindow(event.start, event.end, 'UTC');
       const affects = affectsText(event, names);
-      const badge =
-        event.phase === 'active'
-          ? '<span class="badge" data-tone="info">In progress</span>'
-          : '<span class="badge" data-tone="neutral">Scheduled</span>';
+      const badge = event.phase === 'active' ? '<span class="badge" data-tone="info">In progress</span>' : '';
       return `
         <article class="card maintenance" data-reveal style="--reveal-delay:${index * 80}ms">
-          <div class="maintenance-head"><h3>${escapeHtml(event.title)}</h3>${badge}</div>
-          <p class="maintenance-when">${when}</p>
+          <div class="maintenance-head"><h3 class="maintenance-when">${when}</h3>${badge}</div>
           ${whenUtc === when ? '' : `<p class="maintenance-utc">${whenUtc}</p>`}
           ${event.note ? `<p class="maintenance-note">${escapeHtml(event.note)}</p>` : ''}
           ${affects ? `<p class="maintenance-affects">${escapeHtml(affects)}</p>` : ''}

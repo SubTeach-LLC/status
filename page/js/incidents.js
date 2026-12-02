@@ -33,8 +33,7 @@ function outageRow(issue) {
     ? '<span class="badge" data-tone="ok">Resolved</span>'
     : '<span class="badge" data-tone="bad">Ongoing</span>';
   return row({
-    url: issue.html_url,
-    title: issue.title,
+    heading: outageTitle(issue),
     when: formatMoment(opened),
     whenUtc: formatMoment(opened, 'UTC'),
     detail,
@@ -45,19 +44,22 @@ function outageRow(issue) {
 function maintenanceRow(event) {
   const end = event.closedAt && event.closedAt < event.end ? event.closedAt : event.end;
   return row({
-    url: event.url,
-    title: event.title,
     when: formatWindow(event.start, end),
     whenUtc: formatWindow(event.start, end, 'UTC'),
-    detail: 'Planned maintenance',
-    badge: '<span class="badge" data-tone="info">Maintenance</span>',
+    badge: '<span class="badge" data-tone="info">Completed</span>',
   });
 }
 
 // Upptime starts outage titles with an emoji, which the badge already covers.
-function row({ url, title, when, whenUtc, detail, badge }) {
-  const href = /^https:\/\/github\.com\//.test(url) ? url : '#';
-  const text = escapeHtml(title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ''));
+function outageTitle(issue) {
+  const href = /^https:\/\/github\.com\//.test(issue.html_url) ? issue.html_url : '#';
+  const text = escapeHtml(issue.title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ''));
+  return `<a href="${href}">${text}</a>`;
+}
+
+// Maintenance rows leave out the issue's title and link, which can say more than the page should.
+function row({ heading = '<span class="incident-title">Planned maintenance</span>', when, whenUtc, detail, badge }) {
   const utc = whenUtc === when ? '' : `<p class="incident-utc">${whenUtc}</p>`;
-  return `<li class="incident"><div><a href="${href}">${text}</a><p class="incident-detail">${when} &middot; ${detail}</p>${utc}</div>${badge}</li>`;
+  const line = detail ? `${when} &middot; ${detail}` : when;
+  return `<li class="incident"><div>${heading}<p class="incident-detail">${line}</p>${utc}</div>${badge}</li>`;
 }

@@ -1,7 +1,7 @@
 ---
 name: Scheduled maintenance
 about: Announce planned work on status.mysubteach.com
-title: ''
+title: 'Scheduled Maintenance'
 labels: maintenance
 assignees: ''
 ---
