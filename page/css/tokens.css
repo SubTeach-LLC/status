@@ -1,0 +1,48 @@
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: Merriweather, Georgia, serif;
+
+  --blue-50: oklch(0.957 0.019 276.39);
+  --blue-100: oklch(0.916 0.038 274.12);
+  --blue-200: oklch(0.83 0.078 271.79);
+  --blue-400: oklch(0.657 0.167 263.76);
+  --blue-500: oklch(0.575 0.189 259.39);
+  --blue-600: oklch(0.488 0.161 259.48);
+  --blue-700: oklch(0.401 0.133 259.55);
+  --blue-800: oklch(0.313 0.103 259.64);
+  --blue-900: oklch(0.226 0.075 259.2);
+  --blue-950: oklch(0.179 0.059 259.19);
+  --green-50: oklch(0.959 0.049 145.15);
+  --green-100: oklch(0.919 0.11 144.97);
+  --green-200: oklch(0.844 0.186 143.87);
+  --green-300: oklch(0.772 0.17 143.89);
+  --green-400: oklch(0.684 0.151 143.91);
+  --green-800: oklch(0.321 0.07 143.71);
+  --red-50: oklch(0.959 0.014 22.88);
+  --red-200: oklch(0.828 0.072 23.02);
+  --red-400: oklch(0.664 0.172 28.07);
+  --red-700: oklch(0.401 0.117 29.38);
+  --amber-50: #fffbeb;
+  --amber-200: #fde68a;
+  --amber-400: #fbbf24;
+  --amber-800: #92400e;
+  --orange-400: #fb923c;
+  --yellow-200: #fef08a;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --slate-500: #64748b;
+
+  --bar-ok: var(--green-300);
+  --bar-minor: var(--amber-400);
+  --bar-partial: var(--orange-400);
+  --bar-major: var(--red-400);
+  --bar-none: var(--gray-200);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

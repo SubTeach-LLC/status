@@ -3,7 +3,7 @@ repo: status
 user-agent: SubTeach-LLC
 
 # The checks. Each slug names the files Upptime keeps for it and the
-# description the status page shows, so keep them in step with page/index.html.
+# description the status page shows, so keep them in step with page/js/config.js.
 sites:
   - name: Website
     slug: website

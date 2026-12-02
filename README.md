@@ -10,9 +10,23 @@ Open a new issue from the **Scheduled maintenance** template, set the times and 
 
 ## What's here
 
-- `.upptimerc.yml`: what Upptime checks. Keep each slug in step with `DESCRIPTIONS` in `page/index.html`.
-- `page/`: the status page.
+- `.upptimerc.yml`: what Upptime checks. Keep each slug in step with `DESCRIPTIONS` in `page/js/config.js`.
+- `page/`: the status page, a static site with no build step.
+  - `index.html`: the markup.
+  - `css/`: the styles. `tokens.css` holds the brand colors and fonts; the rest go by page area.
+  - `js/`: ES modules. `main.js` loads the data and renders the page, `data.js` reads Upptime's history and issues, `sample.js` makes up the preview data, and the rest build each section.
+  - `assets/`: the logo and favicon.
 - `.github/workflows/status-page.yml`: publishes `page/` to GitHub Pages.
 - Upptime's own files: the other workflows, `history/`, `api/`, `graphs/` and `.gitattributes`. Upptime rewrites them, so don't edit them by hand.
+
+## Working on the page
+
+Module scripts don't run from `file://`, so serve the folder:
+
+```bash
+python3 -m http.server 8000 -d page
+```
+
+Then open http://localhost:8000. Add `?sample` to see made-up data, or `?sample=slow`, `?sample=down`, `?sample=new` or `?sample=maintenance` for the other states. Format with Prettier (`.prettierrc`) before you commit.
 
 Built on [Upptime](https://github.com/upptime/upptime) ([MIT](./LICENSE)).

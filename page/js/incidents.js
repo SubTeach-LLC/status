@@ -1,0 +1,50 @@
+import { escapeHtml, formatMinutes, formatMoment, formatWindow } from './format.js';
+
+const SHOWN = 5;
+
+/** Builds the past-incidents list: outages and finished maintenance, newest first. */
+export function incidentRows(outages, events) {
+  const rows = [
+    ...outages.map((issue) => ({ at: new Date(issue.created_at), html: outageRow(issue) })),
+    ...events
+      .filter((event) => event.phase === 'done')
+      .map((event) => ({ at: event.start, html: maintenanceRow(event) })),
+  ].sort((a, b) => b.at - a.at);
+
+  if (!rows.length) {
+    return '<li class="empty"><strong>Perfect attendance.</strong> No incidents have been reported.</li>';
+  }
+  return rows
+    .slice(0, SHOWN)
+    .map((row) => row.html)
+    .join('');
+}
+
+function outageRow(issue) {
+  const opened = new Date(issue.created_at);
+  const closed = issue.closed_at ? new Date(issue.closed_at) : null;
+  const detail = closed
+    ? `Down for ${formatMinutes(Math.max(1, Math.round((closed - opened) / 60000)))}`
+    : 'We&rsquo;re working on it';
+  const badge = closed
+    ? '<span class="badge" data-tone="ok">Resolved</span>'
+    : '<span class="badge" data-tone="bad">Ongoing</span>';
+  return row(issue.html_url, issue.title, `${formatMoment(opened)} &middot; ${detail}`, badge);
+}
+
+function maintenanceRow(event) {
+  const end = event.closedAt && event.closedAt < event.end ? event.closedAt : event.end;
+  return row(
+    event.url,
+    event.title,
+    `${formatWindow(event.start, end)} &middot; Planned maintenance`,
+    '<span class="badge" data-tone="info">Maintenance</span>',
+  );
+}
+
+// Upptime starts outage titles with an emoji, which the badge already covers.
+function row(url, title, detail, badge) {
+  const href = /^https:\/\/github\.com\//.test(url) ? url : '#';
+  const text = escapeHtml(title.replace(/^[^\p{L}\p{N}]+/u, ''));
+  return `<li class="incident"><div><a href="${href}">${text}</a><p>${detail}</p></div>${badge}</li>`;
+}
