@@ -20,6 +20,7 @@
 
         --blue-50: oklch(0.957 0.019 276.39);
         --blue-100: oklch(0.916 0.038 274.12);
+        --blue-200: oklch(0.83 0.078 271.79);
         --blue-400: oklch(0.657 0.167 263.76);
         --blue-500: oklch(0.575 0.189 259.39);
         --blue-600: oklch(0.488 0.161 259.48);
@@ -315,12 +316,18 @@
         color: var(--gray-500);
       }
 
+      .badge[data-tone='info'] {
+        border-color: var(--blue-200);
+        background: var(--blue-50);
+        color: var(--blue-700);
+      }
+
       main.wrap {
         padding-top: 3rem;
         padding-bottom: 4rem;
       }
 
-      .section + .section {
+      .section:not([hidden]) + .section {
         margin-top: 3rem;
       }
 
@@ -359,6 +366,11 @@
         border-radius: 1rem;
         background: #fff;
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+
+      /* The fade-in animation gives each card its own layer, so a later card would cover this one's tooltip. */
+      .card.tooltip-open {
+        z-index: 4;
       }
 
       .service {
@@ -464,7 +476,7 @@
         position: absolute;
         z-index: 3;
         width: max-content;
-        max-width: 18rem;
+        max-width: 21rem;
         padding: 0.75rem 1rem;
         border: 1px solid var(--gray-200);
         border-radius: 0.75rem;
@@ -480,6 +492,13 @@
         margin-bottom: 0.25rem;
         font-family: var(--font-display);
         color: var(--blue-950);
+      }
+
+      .tooltip-utc {
+        display: block;
+        margin: -0.125rem 0 0.375rem;
+        font-size: 0.75rem;
+        color: var(--gray-400);
       }
 
       .tooltip .detail {
@@ -579,6 +598,45 @@
 
       .incident p {
         margin: 0.125rem 0 0;
+        font-size: 0.875rem;
+        color: var(--gray-500);
+      }
+
+      .maintenance {
+        padding: 1.25rem 1.5rem;
+      }
+
+      .maintenance-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .maintenance h3 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--blue-950);
+      }
+
+      .maintenance-when {
+        margin: 0.25rem 0 0;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--blue-700);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .maintenance-note {
+        max-width: 65ch;
+        margin: 0.75rem 0 0;
+        white-space: pre-line;
+      }
+
+      .maintenance-affects {
+        margin: 0.75rem 0 0;
         font-size: 0.875rem;
         color: var(--gray-500);
       }
@@ -803,7 +861,8 @@
       }
 
       @media (max-width: 759px) {
-        .service {
+        .service,
+        .maintenance {
           padding: 1.25rem;
         }
 
@@ -874,6 +933,13 @@
     </section>
 
     <main class="wrap">
+      <section class="section" id="maintenance" aria-labelledby="maintenance-title" hidden>
+        <div class="section-head">
+          <h2 id="maintenance-title">Scheduled maintenance</h2>
+        </div>
+        <div class="stack" id="maintenance-list"></div>
+      </section>
+
       <section class="section" aria-labelledby="uptime-title">
         <div class="section-head">
           <h2 id="uptime-title">Uptime</h2>
@@ -955,7 +1021,8 @@
       const BRANCH = 'main';
       const RAW_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
       const ISSUES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=all&labels=status&per_page=10`;
-      // ?sample previews the design with made-up data; ?sample=slow, =down or =new show the other states.
+      const MAINTENANCE_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=all&labels=maintenance&per_page=10`;
+      // ?sample previews the design with made-up data; ?sample=slow, =down, =new or =maintenance show the other states.
       const SAMPLE = new URLSearchParams(location.search).get('sample');
 
       const DAYS = 90;
@@ -983,6 +1050,22 @@
         down: { tone: 'bad', card: 'Down' },
       };
 
+      // Upptime still records a service as down during planned work, so the card says why.
+      const UNDER_MAINTENANCE = { tone: 'info', card: 'Maintenance' };
+
+      const listFormat = new Intl.ListFormat('en', { type: 'conjunction' });
+
+      const windowFormat = new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      });
+
+      const zoneFormat = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' });
+
       const escapeHtml = (text) =>
         String(text).replace(
           /[&<>"']/g,
@@ -998,6 +1081,13 @@
           year: 'numeric',
           timeZone: 'UTC',
         });
+
+      // A bar is a UTC day; its midday falls on the local date the bar mostly covers.
+      const formatLocalDay = (key) => {
+        const midday = new Date(`${key}T12:00:00Z`);
+        const zone = zoneFormat.formatToParts(midday).find((part) => part.type === 'timeZoneName').value;
+        return `${midday.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} ${zone}`;
+      };
 
       const formatMinutes = (minutes) => {
         if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
@@ -1046,12 +1136,12 @@
         return `<div class="bars ${className}" tabindex="0" role="group" aria-label="${escapeHtml(summary)}">${bars}</div>`;
       }
 
-      function renderComponent(site, index) {
+      function renderComponent(site, index, underMaintenance) {
         const minutesDown = site.dailyMinutesDown || {};
         const startDay = site.startTime ? site.startTime.slice(0, 10) : null;
         const days90 = lastDays(DAYS);
         const days30 = days90.slice(-30);
-        const state = stateFor(site);
+        const state = underMaintenance.has(site.slug) ? UNDER_MAINTENANCE : stateFor(site);
         const description = DESCRIPTIONS[site.slug];
         const headingId = `service-${escapeHtml(site.slug)}`;
 
@@ -1085,8 +1175,11 @@
       function describeDay(bar) {
         const minutes = Number(bar.dataset.minutes);
         const level = bar.dataset.level === NO_DATA.level ? NO_DATA : severityFor(minutes);
+        const local = formatLocalDay(bar.dataset.day);
+        const utc = `${formatDay(bar.dataset.day)} UTC`;
         return {
-          date: formatDay(bar.dataset.day),
+          local,
+          utc: utc === local ? null : utc,
           level: level.level,
           text: minutes ? `${level.label}: down ${formatMinutes(minutes)}` : level.label,
         };
@@ -1099,6 +1192,7 @@
         const hide = () => {
           tooltip?.remove();
           tooltip = null;
+          card.classList.remove('tooltip-open');
           active?.classList.remove('active');
           active = null;
         };
@@ -1109,8 +1203,9 @@
           tooltip = document.createElement('div');
           tooltip.className = 'tooltip';
           tooltip.setAttribute('aria-hidden', 'true');
-          tooltip.innerHTML = `<strong>${day.date}</strong><span class="detail"><span class="dot" data-level="${day.level}"></span>${day.text}</span>`;
+          tooltip.innerHTML = `<strong>${day.local}</strong>${day.utc ? `<span class="tooltip-utc">${day.utc}</span>` : ''}<span class="detail"><span class="dot" data-level="${day.level}"></span>${day.text}</span>`;
           card.appendChild(tooltip);
+          card.classList.add('tooltip-open');
 
           const cardBox = card.getBoundingClientRect();
           const barBox = bar.getBoundingClientRect();
@@ -1120,7 +1215,7 @@
           tooltip.style.top = `${barBox.bottom - cardBox.top + 10}px`;
           active = bar;
           bar.classList.add('active');
-          if (announce) document.getElementById('live').textContent = `${name}, ${day.date}: ${day.text}`;
+          if (announce) document.getElementById('live').textContent = `${name}, ${day.local}${day.utc ? ` (${day.utc})` : ''}: ${day.text}`;
         };
 
         card.querySelectorAll('.bars').forEach((strip) => {
@@ -1160,33 +1255,115 @@
         });
       }
 
-      function renderIncidents(issues) {
+      const issueLink = (url, title) =>
+        `<a href="${/^https:\/\/github\.com\//.test(url) ? url : '#'}">${escapeHtml(title.replace(/^[^\p{L}\p{N}]+/u, ''))}</a>`;
+
+      /**
+       * Reads a `maintenance` issue the way Upptime does: start, end, expectedDown and
+       * expectedDegraded come from the first HTML comment in its body.
+       */
+      function parseMaintenance(issue) {
+        const body = issue.body || '';
+        const comment = body.match(/<!--([\s\S]*?)-->/);
+        if (!comment) return null;
+        const meta = {};
+        comment[1].split('\n').forEach((line) => {
+          const match = line.match(/^\s*([\w-]+)\s*:\s*(.+?)\s*$/);
+          if (match) meta[match[1]] = match[2];
+        });
+        const start = new Date(meta.start);
+        const end = new Date(meta.end);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return null;
+        const slugs = (value) =>
+          (value || '')
+            .split(',')
+            .map((slug) => slug.trim())
+            .filter(Boolean);
+        return {
+          title: issue.title,
+          url: issue.html_url,
+          start,
+          end,
+          closedAt: issue.closed_at ? new Date(issue.closed_at) : null,
+          expectedDown: slugs(meta.expectedDown),
+          expectedDegraded: slugs(meta.expectedDegraded),
+          note: body.replace(/<!--[\s\S]*?-->/g, '').trim(),
+        };
+      }
+
+      /** Where a maintenance window stands; closing its issue before it starts cancels it. */
+      function phaseOf(event, now = new Date()) {
+        if (event.closedAt) return event.closedAt > event.start ? 'done' : 'cancelled';
+        if (now < event.start) return 'upcoming';
+        if (now < event.end) return 'active';
+        return 'done';
+      }
+
+      function renderMaintenance(events, names) {
+        const shown = events
+          .filter((event) => event.phase === 'active' || event.phase === 'upcoming')
+          .sort((a, b) => a.start - b.start);
+        document.getElementById('maintenance').hidden = !shown.length;
+        document.getElementById('maintenance-list').innerHTML = shown
+          .map((event, index) => {
+            const affects = [
+              [event.expectedDown, 'may be unavailable'],
+              [event.expectedDegraded, 'may be slow'],
+            ]
+              .filter(([slugs]) => slugs.length)
+              .map(([slugs, effect]) => `${listFormat.format(slugs.map((slug) => names[slug] || slug))} ${effect}.`)
+              .join(' ');
+            const badge =
+              event.phase === 'active'
+                ? '<span class="badge" data-tone="info">In progress</span>'
+                : '<span class="badge" data-tone="neutral">Scheduled</span>';
+            return `<article class="card maintenance" data-reveal style="--reveal-delay:${index * 80}ms">
+              <div class="maintenance-head"><h3>${escapeHtml(event.title)}</h3>${badge}</div>
+              <p class="maintenance-when">${windowFormat.formatRange(event.start, event.end)}</p>
+              ${event.note ? `<p class="maintenance-note">${escapeHtml(event.note)}</p>` : ''}
+              ${affects ? `<p class="maintenance-affects">${escapeHtml(affects)}</p>` : ''}
+            </article>`;
+          })
+          .join('');
+      }
+
+      function incidentRow(issue) {
+        const opened = new Date(issue.created_at);
+        const closed = issue.closed_at ? new Date(issue.closed_at) : null;
+        const minutes = closed ? Math.max(1, Math.round((closed - opened) / 60000)) : null;
+        const when = opened.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZoneName: 'short',
+        });
+        const detail = closed ? `Down for ${formatMinutes(minutes)}` : 'We&rsquo;re working on it';
+        const badge = closed
+          ? '<span class="badge" data-tone="ok">Resolved</span>'
+          : '<span class="badge" data-tone="bad">Ongoing</span>';
+        return `<li class="incident"><div>${issueLink(issue.html_url, issue.title)}<p>${when} &middot; ${detail}</p></div>${badge}</li>`;
+      }
+
+      function maintenanceRow(event) {
+        const end = event.closedAt && event.closedAt < event.end ? event.closedAt : event.end;
+        return `<li class="incident"><div>${issueLink(event.url, event.title)}<p>${windowFormat.formatRange(event.start, end)} &middot; Planned maintenance</p></div><span class="badge" data-tone="info">Maintenance</span></li>`;
+      }
+
+      /** Outages and finished maintenance together, newest first. */
+      function renderIncidents(issues, events) {
         const list = document.getElementById('incidents');
-        if (!issues.length) {
+        const rows = [
+          ...issues.map((issue) => ({ at: new Date(issue.created_at), html: incidentRow(issue) })),
+          ...events.filter((event) => event.phase === 'done').map((event) => ({ at: event.start, html: maintenanceRow(event) })),
+        ].sort((a, b) => b.at - a.at);
+        if (!rows.length) {
           list.innerHTML = '<li class="empty"><strong>Perfect attendance.</strong> No incidents have been reported.</li>';
           return;
         }
-        list.innerHTML = issues
+        list.innerHTML = rows
           .slice(0, 5)
-          .map((issue) => {
-            const opened = new Date(issue.created_at);
-            const closed = issue.closed_at ? new Date(issue.closed_at) : null;
-            const minutes = closed ? Math.max(1, Math.round((closed - opened) / 60000)) : null;
-            const when = opened.toLocaleString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              hour: 'numeric',
-              minute: '2-digit',
-              timeZoneName: 'short',
-            });
-            const href = /^https:\/\/github\.com\//.test(issue.html_url) ? issue.html_url : '#';
-            const title = escapeHtml(issue.title.replace(/^[^\p{L}\p{N}]+/u, ''));
-            const detail = closed ? `Down for ${formatMinutes(minutes)}` : 'We&rsquo;re working on it';
-            const badge = closed
-              ? '<span class="badge" data-tone="ok">Resolved</span>'
-              : '<span class="badge" data-tone="bad">Ongoing</span>';
-            return `<li class="incident"><div><a href="${href}">${title}</a><p>${when} &middot; ${detail}</p></div>${badge}</li>`;
-          })
+          .map((row) => row.html)
           .join('');
       }
 
@@ -1211,6 +1388,7 @@
               { name: 'Sign-in & app', slug: 'app', status: 'up', dailyMinutesDown: {}, startTime },
             ],
             issues: [],
+            maintenance: [],
           };
         }
 
@@ -1224,7 +1402,7 @@
           {
             name: 'Sign-in & app',
             slug: 'app',
-            status: variant === 'down' ? 'down' : 'up',
+            status: variant === 'down' || variant === 'maintenance' ? 'down' : 'up',
             dailyMinutesDown: {
               [daysAgo(78)]: 12,
               [daysAgo(60)]: 190,
@@ -1259,7 +1437,23 @@
             closed_at: null,
           });
         }
-        return { sites, issues };
+
+        const hoursFromNow = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
+        const planned = (title, note, startHours, lengthHours, affected, closed = false) => ({
+          title,
+          html_url: '#',
+          body: `${note}\n\n<!--\nstart: ${hoursFromNow(startHours)}\nend: ${hoursFromNow(startHours + lengthHours)}\n${affected}\n-->`,
+          closed_at: closed ? hoursFromNow(startHours + lengthHours + 0.1) : null,
+        });
+        const upgrade =
+          'We’re moving SubTeach to a faster database. Signing in, posting absences and picking up jobs will be paused while we switch over.';
+        const maintenance = [
+          variant === 'maintenance'
+            ? planned('Database upgrade', upgrade, -0.3, 2, 'expectedDown: app')
+            : planned('Database upgrade', upgrade, 70, 2, 'expectedDown: app\nexpectedDegraded: website'),
+          planned('Server update', 'Routine security updates.', -480, 1, 'expectedDown: app', true),
+        ];
+        return { sites, issues, maintenance };
       }
 
       /** When Upptime first checked a site, from its history file, so earlier days show as no data. */
@@ -1276,30 +1470,44 @@
 
       async function load() {
         if (SAMPLE !== null) return sampleData(SAMPLE);
-        const [summary, issues] = await Promise.all([
+        const issuesFrom = (url) =>
+          fetch(url)
+            .then((response) => (response.ok ? response.json() : []))
+            .then((issues) => issues.filter((issue) => !issue.pull_request))
+            .catch(() => []);
+        const [summary, issues, maintenance] = await Promise.all([
           fetch(`${RAW_URL}/history/summary.json`, { cache: 'no-store' }).then((response) => {
             if (!response.ok) throw new Error(`summary.json: ${response.status}`);
             return response.json();
           }),
-          fetch(ISSUES_URL)
-            .then((response) => (response.ok ? response.json() : []))
-            .catch(() => []),
+          issuesFrom(ISSUES_URL),
+          issuesFrom(MAINTENANCE_URL),
         ]);
         const sites = await Promise.all(
           summary.map(async (site) => ({ ...site, startTime: await startTimeFor(site.slug) })),
         );
-        return { sites, issues: issues.filter((issue) => !issue.pull_request) };
+        return { sites, issues, maintenance };
       }
 
       document.getElementById('year').textContent = new Date().getFullYear();
 
       load()
-        .then(({ sites, issues }) => {
+        .then(({ sites, issues, maintenance }) => {
           if (!sites.length) throw new Error('summary.json has no sites');
+          const events = maintenance
+            .map(parseMaintenance)
+            .filter(Boolean)
+            .map((event) => ({ ...event, phase: phaseOf(event) }));
+          const underMaintenance = new Set(
+            events
+              .filter((event) => event.phase === 'active')
+              .flatMap((event) => [...event.expectedDown, ...event.expectedDegraded]),
+          );
+          renderMaintenance(events, Object.fromEntries(sites.map((site) => [site.slug, site.name])));
           const components = document.getElementById('components');
-          components.replaceChildren(...sites.map(renderComponent));
+          components.replaceChildren(...sites.map((site, index) => renderComponent(site, index, underMaintenance)));
           components.setAttribute('aria-busy', 'false');
-          renderIncidents(issues);
+          renderIncidents(issues, events);
         })
         .catch(renderError);
     </script>

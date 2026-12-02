@@ -21,5 +21,9 @@ assignees:
 # No repository secrets are passed to the checks.
 secrets: []
 
-# The status page is our own (page/), so leave the repo homepage alone.
+# The status page is our own (page/), so leave the repo's homepage, description
+# and topics as we set them. The "upptime" topic would also sign the repo up for
+# Upptime's announcement issues.
 skipHomepageUpdate: true
+skipDescriptionUpdate: true
+skipTopicsUpdate: true
