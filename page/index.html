@@ -3,9 +3,69 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SubTeach Status</title>
-    <meta name="description" content="Live status and 90-day uptime for SubTeach." />
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <!-- GitHub Pages can't send headers, so the policy is a meta tag. Inline styles are allowed for the bars' style attributes. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>SubTeach Status | Live Uptime and Incident History</title>
+    <meta
+      name="description"
+      content="Is SubTeach down? See live status for the SubTeach website and app, 90 days of uptime, planned maintenance and past incidents."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://status.mysubteach.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SubTeach" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://status.mysubteach.com/" />
+    <meta property="og:title" content="SubTeach Status" />
+    <meta
+      property="og:description"
+      content="Live status for the SubTeach website and app, with 90 days of uptime, planned maintenance and past incidents."
+    />
+    <meta property="og:image" content="https://status.mysubteach.com/assets/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="SubTeach Status: live uptime for SubTeach." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="assets/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://status.mysubteach.com/#website",
+            "url": "https://status.mysubteach.com/",
+            "name": "SubTeach Status",
+            "inLanguage": "en-US",
+            "publisher": { "@id": "https://mysubteach.com/#organization" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://status.mysubteach.com/#webpage",
+            "url": "https://status.mysubteach.com/",
+            "name": "SubTeach Status | Live Uptime and Incident History",
+            "description": "Is SubTeach down? See live status for the SubTeach website and app, 90 days of uptime, planned maintenance and past incidents.",
+            "inLanguage": "en-US",
+            "isPartOf": { "@id": "https://status.mysubteach.com/#website" },
+            "about": { "@id": "https://mysubteach.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://mysubteach.com/#organization",
+            "name": "SubTeach",
+            "legalName": "SubTeach LLC",
+            "url": "https://mysubteach.com/",
+            "logo": "https://mysubteach.com/favicon/web-app-manifest-512x512.png"
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -50,14 +110,14 @@
     </section>
 
     <main class="wrap">
-      <section class="section" id="maintenance" aria-labelledby="maintenance-title" hidden>
+      <section class="section" id="maintenance" aria-labelledby="maintenance-title" data-nosnippet hidden>
         <div class="section-head">
           <h2 id="maintenance-title">Scheduled maintenance</h2>
         </div>
         <div class="stack" id="maintenance-list"></div>
       </section>
 
-      <section class="section" aria-labelledby="uptime-title">
+      <section class="section" aria-labelledby="uptime-title" data-nosnippet>
         <div class="section-head">
           <h2 id="uptime-title">Uptime</h2>
           <p>Past <span class="wide-only">90</span><span class="narrow-only">30</span> days</p>
@@ -80,7 +140,7 @@
         </ul>
       </section>
 
-      <section class="section" aria-labelledby="incidents-title">
+      <section class="section" aria-labelledby="incidents-title" data-nosnippet>
         <div class="section-head">
           <h2 id="incidents-title">Past incidents</h2>
         </div>

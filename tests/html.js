@@ -12,3 +12,13 @@ export function contentsOfClass(html, className) {
   const pattern = new RegExp(`<(\\w+) class="${className}"[^>]*>([\\s\\S]*?)</\\1>`, 'g');
   return [...html.matchAll(pattern)].map((match) => plainSpaces(match[2].trim()));
 }
+
+/** Returns the attributes of each `<tag>` in the markup, in order. A bare attribute's value is ''. */
+export function attributesOf(html, tag) {
+  const pattern = new RegExp(`<${tag}(\\s[^>]*)?>`, 'g');
+  return [...html.matchAll(pattern)].map(([, attributes = '']) =>
+    Object.fromEntries(
+      [...attributes.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, name, value = '']) => [name, value]),
+    ),
+  );
+}
