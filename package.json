@@ -1,0 +1,12 @@
+{
+  "name": "subteach-status",
+  "private": true,
+  "description": "The status page at status.mysubteach.com.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "TZ=America/Los_Angeles node --test 'tests/**/*.test.js'"
+  }
+}

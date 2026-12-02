@@ -37,7 +37,7 @@ export function formatLocalDay(key) {
 /** Formats a moment in the viewer's time zone, like "Nov 20, 6:10 AM PST". */
 export const formatMoment = (date) => momentFormat.format(date);
 
-/** Formats a time span in the viewer's time zone, like "Sat, Dec 6, 2:00 – 4:00 AM PST". */
+/** Formats a time span in the viewer's time zone, like "Sun, Dec 6, 2:00 – 4:00 AM PST". */
 export const formatWindow = (start, end) => windowFormat.formatRange(start, end);
 
 /** Formats a duration, like "45 minutes" or "3 hrs 10 min". */

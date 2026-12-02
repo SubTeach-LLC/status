@@ -45,6 +45,6 @@ function maintenanceRow(event) {
 // Upptime starts outage titles with an emoji, which the badge already covers.
 function row(url, title, detail, badge) {
   const href = /^https:\/\/github\.com\//.test(url) ? url : '#';
-  const text = escapeHtml(title.replace(/^[^\p{L}\p{N}]+/u, ''));
+  const text = escapeHtml(title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ''));
   return `<li class="incident"><div><a href="${href}">${text}</a><p>${detail}</p></div>${badge}</li>`;
 }
